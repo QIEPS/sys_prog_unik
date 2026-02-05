@@ -1,0 +1,18 @@
+# Компиляция программы
+gcc -Wall -Wextra -o task task.c
+
+# Анализ системных вызовов через strace
+strace ./task 2>&1 | grep open
+
+# Результат до исправления (ошибка ENOENT)
+open("nonexistent.txt", O_RDONLY)      = -1 ENOENT (No such file or directory)
+
+# Исправленная версия программы (создание файла)
+# Компиляция
+gcc -Wall -Wextra -o task_fixed task.c
+
+# Проверка strace
+strace ./task_fixed 2>&1 | grep open
+
+# Результат после исправления
+open("nonexistent.txt", O_RDONLY|O_CREAT, 0644) = 3
