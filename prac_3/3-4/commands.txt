@@ -1,0 +1,106 @@
+Задание 3-4: Диагностика сетевых соединений
+Вариант 1
+
+1. Запуск HTTP-сервера на порту 8080
+
+Команда:
+python3 -m http.server 8080 &
+
+Результат:
+[1] 1368
+Serving HTTP on :: port 8080 (http://[::]:8080/) ...
+
+
+2. Проверка открытого порта через ss
+
+Команда:
+ss -tuln | grep 8080
+
+Результат:
+zsh: command not found: ss
+
+Примечание:
+На macOS утилита ss обычно отсутствует, так как она относится к Linux.
+Для проверки открытого порта на macOS использовались netstat и lsof.
+
+
+3. Проверка открытого порта через netstat
+
+Команда:
+netstat -an | grep 8080
+
+Результат:
+tcp4       0      0  *.8080                 *.*                    LISTEN
+tcp6       0      0  *.8080                 *.*                    LISTEN
+
+
+4. Проверка процесса через lsof
+
+Команда:
+lsof -nP -iTCP:8080 -sTCP:LISTEN
+
+Результат:
+COMMAND   PID USER   FD   TYPE DEVICE SIZE/OFF NODE NAME
+Python  1368 user    4u  IPv4 13686      0t0  TCP *:8080 (LISTEN)
+Python  1368 user    5u  IPv6 13687      0t0  TCP *:8080 (LISTEN)
+
+
+5. Проверка доступности localhost через ping
+
+Команда:
+ping -c 4 127.0.0.1
+
+Результат:
+PING 127.0.0.1 (127.0.0.1): 56 data bytes
+64 bytes from 127.0.0.1: icmp_seq=0 ttl=64 time=0.050 ms
+64 bytes from 127.0.0.1: icmp_seq=1 ttl=64 time=0.060 ms
+64 bytes from 127.0.0.1: icmp_seq=2 ttl=64 time=0.045 ms
+64 bytes from 127.0.0.1: icmp_seq=3 ttl=64 time=0.048 ms
+
+--- 127.0.0.1 ping statistics ---
+4 packets transmitted, 4 packets received, 0.0% packet loss
+
+
+6. Проверка HTTP-ответа через curl
+
+Команда:
+curl http://127.0.0.1:8080
+
+Результат:
+<!DOCTYPE HTML>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Directory listing for /</title>
+</head>
+<body>
+<h1>Directory listing for /</h1>
+</body>
+</html>
+
+
+7. Проверка подключения через nc
+
+Команда:
+nc -vz 127.0.0.1 8080
+
+Результат:
+Connection to 127.0.0.1 port 8080 [tcp/http-alt] succeeded!
+
+
+8. Остановка HTTP-сервера
+
+Команда:
+kill 1368
+
+Результат:
+[1]+  Terminated              python3 -m http.server 8080
+
+
+9. Проверка, что порт 8080 больше не открыт
+
+Команда:
+netstat -an | grep 8080
+
+Результат:
+Команда ничего не вывела, значит порт 8080 закрыт.
